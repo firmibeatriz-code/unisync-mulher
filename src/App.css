@@ -1,0 +1,944 @@
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap');
+
+:root {
+  --blue: #2879bd;
+  --blue-dark: #205b91;
+  --blue-light: #eaf4fc;
+  --pink: #d477a2;
+  --pink-light: #fbedf4;
+  --lilac: #a18bc9;
+  --lilac-light: #f1edfa;
+  --text: #34465b;
+  --muted: #8290a0;
+  --border: #e5edf4;
+  --white: #ffffff;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: #f8fbfe;
+  color: var(--text);
+}
+
+button, input, select, textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+.app {
+  min-height: 100vh;
+}
+
+/* CABEÇALHO */
+
+.header {
+  min-height: 82px;
+  padding: 0 8%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: white;
+  border-bottom: 1px solid var(--border);
+  position: relative;
+  z-index: 2;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 21px;
+  color: var(--blue-dark);
+  font-weight: 600;
+}
+
+.logo strong {
+  color: var(--pink);
+}
+
+.logo-icon {
+  color: var(--blue);
+  font-size: 30px;
+}
+
+nav {
+  display: flex;
+  gap: 32px;
+}
+
+nav a {
+  text-decoration: none;
+  color: #68798b;
+  font-size: 14px;
+  transition: color .2s;
+}
+
+nav a:hover {
+  color: var(--blue);
+}
+
+.profile {
+  background: var(--blue-light);
+  color: var(--blue-dark);
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-weight: 700;
+}
+
+/* CONTEÚDO */
+
+main {
+  max-width: 1150px;
+  margin: auto;
+  padding: 55px 28px;
+}
+
+.welcome {
+  min-height: 340px;
+  border-radius: 24px;
+  padding: 55px 65px;
+  background: linear-gradient(115deg, #eaf4fc, #f7edf5);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.tag {
+  color: var(--blue);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.welcome h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(38px, 5vw, 55px);
+  line-height: 1.15;
+  margin: 18px 0;
+  color: var(--blue-dark);
+}
+
+.welcome h1 span {
+  color: var(--pink);
+}
+
+.welcome p {
+  max-width: 480px;
+  line-height: 1.8;
+  color: #718092;
+  font-size: 15px;
+}
+
+.primary-button {
+  display: inline-block;
+  margin-top: 25px;
+  background: var(--blue);
+  color: white;
+  padding: 14px 23px;
+  border: none;
+  border-radius: 10px;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 14px;
+  transition: .2s;
+}
+
+.primary-button:hover {
+  background: var(--blue-dark);
+  transform: translateY(-2px);
+}
+
+.flower {
+  font-size: 120px;
+  padding: 25px;
+}
+
+/* SEÇÕES */
+
+.section {
+  margin-top: 65px;
+}
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 25px;
+}
+
+.section-heading h2,
+.health h2 {
+  font-family: 'Playfair Display', serif;
+  color: var(--blue-dark);
+  font-size: 30px;
+  margin-top: 10px;
+}
+
+.section-heading p {
+  color: var(--muted);
+  font-size: 14px;
+  margin-top: 10px;
+  line-height: 1.7;
+}
+
+.cycle-status {
+  background: var(--blue-light);
+  color: var(--blue-dark);
+  border-radius: 30px;
+  padding: 10px 16px;
+  font-size: 12px;
+}
+
+/* FORMULÁRIO */
+
+.tracker {
+  background: white;
+  padding: 30px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: 0 5px 22px rgba(43, 93, 135, .04);
+}
+
+.tracker > h3 {
+  color: var(--blue-dark);
+  margin-bottom: 8px;
+}
+
+.tracker > p {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  margin-top: 25px;
+}
+
+.form-grid label,
+.log-panel label {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  color: #52667c;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.form-grid input,
+.form-grid select,
+.log-panel select,
+.log-panel textarea {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #dce7f1;
+  border-radius: 10px;
+  background: #fbfdff;
+  color: var(--text);
+  outline: none;
+}
+
+.form-grid input:focus,
+.form-grid select:focus,
+.log-panel select:focus,
+.log-panel textarea:focus {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(40, 121, 189, .10);
+}
+
+.error {
+  color: #c44e68;
+  margin-top: 15px;
+}
+
+/* RESUMO DO CICLO */
+
+.results {
+  margin-top: 35px;
+}
+
+.results > h3 {
+  color: var(--blue-dark);
+  margin-bottom: 20px;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.card {
+  padding: 28px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  min-height: 175px;
+  transition: transform .2s, box-shadow .2s;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 22px rgba(43, 93, 135, .08);
+}
+
+.card span {
+  font-size: 27px;
+}
+
+.card h3 {
+  margin: 16px 0 9px;
+  color: var(--blue-dark);
+  font-size: 17px;
+}
+
+.card strong {
+  font-size: 16px;
+  color: #40566d;
+}
+
+.card p {
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--muted);
+  margin-top: 7px;
+}
+
+.blue-card {
+  border-top: 3px solid var(--blue);
+}
+
+.pink-card {
+  border-top: 3px solid var(--pink);
+}
+
+.lilac-card {
+  border-top: 3px solid var(--lilac);
+}
+
+.cycle-info {
+  background: var(--blue-light);
+  padding: 22px;
+  border-radius: 12px;
+  margin-top: 22px;
+  line-height: 1.8;
+  font-size: 13px;
+  color: #58718a;
+}
+
+.cycle-info strong {
+  color: var(--blue-dark);
+}
+
+.empty-state {
+  text-align: center;
+  padding: 35px;
+  color: var(--muted);
+}
+
+.empty-state span {
+  font-size: 35px;
+}
+
+/* CALENDÁRIO */
+
+.calendar-section {
+  scroll-margin-top: 25px;
+}
+
+.calendar-box {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 28px;
+  box-shadow: 0 5px 22px rgba(43, 93, 135, .04);
+}
+
+.calendar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 25px;
+}
+
+.calendar-top h3 {
+  color: var(--blue-dark);
+  font-family: 'Playfair Display', serif;
+  font-size: 22px;
+  text-transform: capitalize;
+}
+
+.calendar-top button {
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--border);
+  background: var(--blue-light);
+  color: var(--blue);
+  border-radius: 10px;
+  font-size: 20px;
+  transition: .2s;
+}
+
+.calendar-top button:hover {
+  background: var(--blue);
+  color: white;
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 9px;
+}
+
+.weekday {
+  text-align: center;
+  padding: 12px 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: #8190a0;
+}
+
+.calendar-empty {
+  min-height: 65px;
+}
+
+.calendar-day {
+  position: relative;
+  min-height: 65px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  font-size: 14px;
+  color: var(--text);
+  background: #f8fbfe;
+  transition: .2s;
+}
+
+.calendar-day:hover {
+  border-color: var(--blue);
+  transform: translateY(-2px);
+}
+
+.phase-none {
+  background: #f5f7fa;
+  color: #788697;
+}
+
+.phase-menstruation {
+  background: #fce8ef;
+  color: #b34d78;
+}
+
+.phase-fertile {
+  background: #e4f4fb;
+  color: #2779a8;
+}
+
+.phase-ovulation {
+  background: #d8edfa;
+  color: #175b91;
+  font-weight: 700;
+}
+
+.phase-follicular {
+  background: #f0eafb;
+  color: #8168ad;
+}
+
+.phase-luteal {
+  background: #f8edf5;
+  color: #a36b91;
+}
+
+.selected-day {
+  outline: 2px solid var(--blue-dark);
+  outline-offset: 2px;
+  font-weight: 700;
+}
+
+.today-day {
+  border: 2px solid var(--blue);
+}
+
+.log-dot {
+  position: absolute;
+  bottom: 3px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--blue-dark);
+  font-size: 20px;
+  line-height: 10px;
+}
+
+/* LEGENDA */
+
+.calendar-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+.calendar-legend span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  color: #6d7d8f;
+}
+
+.calendar-legend i {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+}
+
+.legend-menstruation {
+  background: #e9a4bf;
+}
+
+.legend-fertile {
+  background: #91cee9;
+}
+
+.legend-ovulation {
+  background: #438fc0;
+}
+
+.legend-follicular {
+  background: #b6a2dd;
+}
+
+.legend-luteal {
+  background: #d9a9c7;
+}
+
+/* DETALHES DO DIA */
+
+.day-details {
+  margin-top: 25px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 30px;
+}
+
+.day-details h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: 25px;
+  color: var(--blue-dark);
+  margin: 12px 0;
+  text-transform: capitalize;
+}
+
+.phase-label {
+  display: inline-block;
+  border-radius: 30px;
+  padding: 9px 15px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.day-details > p {
+  color: #738296;
+  font-size: 14px;
+  line-height: 1.8;
+  margin-top: 15px;
+}
+
+.log-panel {
+  margin-top: 28px;
+  padding-top: 25px;
+  border-top: 1px solid var(--border);
+}
+
+.log-panel h3 {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 19px;
+  margin: 0 0 22px;
+}
+
+.log-panel label {
+  margin: 20px 0 10px;
+}
+
+.symptom-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.symptom-options button {
+  border: 1px solid #e2eaf2;
+  background: #f8fbfe;
+  color: #617489;
+  border-radius: 25px;
+  padding: 10px 15px;
+  font-size: 12px;
+  transition: .2s;
+}
+
+.symptom-options button:hover {
+  border-color: var(--blue);
+}
+
+.symptom-options button.symptom-active {
+  background: var(--blue-light);
+  border-color: var(--blue);
+  color: var(--blue-dark);
+  font-weight: 700;
+}
+
+.log-panel textarea {
+  resize: vertical;
+  line-height: 1.6;
+}
+
+.save-button {
+  cursor: pointer;
+  margin-top: 20px;
+}
+
+/* SAÚDE */
+
+.health {
+  margin-top: 60px;
+  padding: 40px;
+  background: linear-gradient(110deg, #eaf4fc, #f5edf8);
+  border-radius: 20px;
+}
+
+.health h2 {
+  margin-top: 12px;
+}
+
+.health p {
+  color: #718092;
+  margin-top: 13px;
+  line-height: 1.8;
+}
+
+/* RODAPÉ */
+
+footer {
+  text-align: center;
+  padding: 30px;
+  color: #8795a4;
+  font-size: 12px;
+  border-top: 1px solid var(--border);
+  background: white;
+}
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 800px) {
+  .header {
+    padding: 0 20px;
+  }
+
+  nav {
+    display: none;
+  }
+
+  main {
+    padding: 30px 18px;
+  }
+
+  .welcome {
+    padding: 35px 25px;
+  }
+
+  .flower {
+    font-size: 75px;
+  }
+
+  .cards {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 550px) {
+  .welcome {
+    padding: 30px 22px;
+  }
+
+  .flower {
+    display: none;
+  }
+
+  .welcome h1 {
+    font-size: 38px;
+  }
+
+  .cards {
+    grid-template-columns: 1fr;
+  }
+
+  .calendar-box,
+  .day-details,
+  .tracker {
+    padding: 18px;
+  }
+
+  .calendar-grid {
+    gap: 4px;
+  }
+
+  .calendar-day {
+    min-height: 44px;
+    border-radius: 8px;
+    font-size: 12px;
+  }
+
+  .calendar-empty {
+    min-height: 44px;
+  }
+
+  .calendar-top h3 {
+    font-size: 17px;
+  }
+
+  .calendar-legend {
+    gap: 12px;
+  }
+
+  .calendar-legend span {
+    font-size: 10px;
+  }
+
+  .section-heading h2,
+  .health h2 {
+    font-size: 25px;
+  }
+
+  .health {
+    padding: 25px;
+  }
+}
+
+/* NOVA IDENTIDADE VISUAL - UNISYNC MULHER */
+
+.welcome {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  align-items: center;
+  gap: 25px;
+  min-height: 400px;
+  overflow: hidden;
+  background: linear-gradient(115deg, #edf5fc, #fff0f6);
+}
+
+.hero-illustration {
+  width: 100%;
+  height: 350px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 24px;
+}
+
+.hero-illustration img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+}
+
+.welcome h1 span {
+  color: #d477a2;
+}
+
+.welcome p {
+  color: #637b91;
+}
+
+.primary-button {
+  border-radius: 12px;
+  box-shadow: 0 5px 14px rgba(40, 121, 189, .13);
+}
+
+.card,
+.tracker,
+.calendar-box,
+.day-details {
+  box-shadow: 0 8px 25px rgba(40, 85, 125, .045);
+}
+
+@media (max-width: 800px) {
+  .welcome {
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+
+  .hero-illustration {
+    height: 260px;
+  }
+
+  .welcome p {
+    margin: auto;
+  }
+}
+
+@media (max-width: 550px) {
+  .hero-illustration {
+    height: 220px;
+  }
+}
+
+.health-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 22px;
+  margin-top: 35px;
+}
+
+.health-card {
+  background: white;
+  border: 1px solid #e1eaf4;
+  border-radius: 20px;
+  padding: 28px;
+  transition: 0.3s ease;
+}
+
+.health-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 30px rgba(45, 100, 150, 0.10);
+}
+
+.health-card span {
+  font-size: 32px;
+}
+
+.health-card h3 {
+  color: #28649a;
+  margin: 15px 0 10px;
+}
+
+.health-card p {
+  color: #71849a;
+  line-height: 1.7;
+}
+
+.health-card a {
+  display: inline-block;
+  margin-top: 12px;
+  color: #d96e9f;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.hero-placeholder {
+  text-align: center;
+  padding: 60px 20px;
+  color: #28649a;
+}
+
+.hero-placeholder h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: 28px;
+}
+
+@media (max-width: 550px) {
+  .health-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* CONTEÚDO INTERATIVO */
+
+.health-link {
+  display: inline-block;
+  margin-top: 15px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #d477a2;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.health-link:hover {
+  color: #205b91;
+}
+
+.health-detail {
+  margin-top: 30px;
+  padding: 35px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  box-shadow: 0 8px 25px rgba(40, 85, 125, .045);
+}
+
+.health-back {
+  border: none;
+  background: var(--blue-light);
+  color: var(--blue-dark);
+  padding: 11px 16px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: 600;
+  margin-bottom: 25px;
+}
+
+.health-detail h3 {
+  color: var(--blue-dark);
+  font-family: 'Playfair Display', serif;
+  font-size: 27px;
+  margin-bottom: 18px;
+}
+
+.health-detail h4 {
+  color: var(--blue-dark);
+  margin: 25px 0 12px;
+}
+
+.health-detail p,
+.health-detail li {
+  color: #718092;
+  line-height: 1.8;
+  font-size: 14px;
+}
+
+.health-detail ul {
+  padding-left: 22px;
+}
+
+.health-detail li {
+  margin-bottom: 9px;
+}
+
+@media (max-width: 550px) {
+  .health-detail {
+    padding: 22px;
+  }
+}
+
+
+
