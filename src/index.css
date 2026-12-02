@@ -10,3 +10,342 @@ body {
   font-family: Arial, sans-serif;
 }
 
+/* NOVOS RECURSOS — UNISYNC MULHER */
+
+.header nav {
+  flex-wrap: wrap;
+}
+
+.calendar-today {
+  margin-bottom: 20px;
+  padding: 9px 16px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  color: var(--blue-dark);
+  background: var(--blue-light);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.calendar-day.today {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.log-indicator {
+  display: block;
+  width: 5px;
+  height: 5px;
+  margin: 3px auto 0;
+  border-radius: 50%;
+  background: var(--blue-dark);
+}
+
+.diary-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  margin-bottom: 25px;
+  border-radius: 14px;
+  background: var(--blue-light);
+  color: var(--blue-dark);
+}
+
+.diary-summary span {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.diary-summary strong {
+  font-family: 'Playfair Display', serif;
+  font-size: 27px;
+}
+
+.diary-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.secondary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 13px 20px;
+  border: 1px solid #b9d6ec;
+  border-radius: 28px;
+  background: white;
+  color: var(--blue-dark);
+  font-size: 12px;
+  font-weight: 700;
+  transition: 0.2s;
+}
+
+.secondary-button:hover {
+  background: var(--blue-light);
+  transform: translateY(-2px);
+}
+
+.safety-notice,
+.medication-warning {
+  padding: 25px;
+  margin-bottom: 25px;
+  border: 1px solid #f1d3df;
+  border-radius: 18px;
+  background: linear-gradient(120deg, #fff3f7, #f0f7ff);
+}
+
+.safety-notice h3,
+.medication-warning strong {
+  display: block;
+  margin-bottom: 9px;
+  color: var(--blue-dark);
+  font-family: 'Playfair Display', serif;
+  font-size: 22px;
+}
+
+.safety-notice p,
+.medication-warning p {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.emergency-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 17px;
+  margin-bottom: 30px;
+}
+
+.emergency-card {
+  padding: 25px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: white;
+  box-shadow: 0 8px 25px rgba(40, 80, 120, 0.045);
+}
+
+.emergency-number {
+  display: block;
+  margin-bottom: 12px;
+  color: var(--pink);
+  font-family: 'Playfair Display', serif;
+  font-size: 34px;
+  font-weight: 700;
+}
+
+.emergency-card h3 {
+  margin-bottom: 8px;
+  color: var(--blue-dark);
+  font-size: 16px;
+}
+
+.emergency-card p {
+  min-height: 45px;
+  margin-bottom: 17px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.safety-contacts > p {
+  margin: 8px 0 20px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.contact-form {
+  align-items: end;
+  margin-top: 20px;
+}
+
+.contact-form .primary-button {
+  min-height: 46px;
+}
+
+.medical-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.medical-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.medical-form .tracker-form {
+  width: 100%;
+}
+
+.saved-items {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 30px;
+}
+
+.saved-items > h3 {
+  margin-bottom: 5px;
+}
+
+.saved-item,
+.medication-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: #fbfdff;
+}
+
+.saved-item strong,
+.medication-item strong {
+  display: block;
+  margin: 5px 0;
+  color: var(--blue-dark);
+  font-size: 15px;
+}
+
+.saved-item p,
+.medication-item p {
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.item-category {
+  color: var(--pink);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.item-actions,
+.medication-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.text-link {
+  color: var(--blue);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.remove-button {
+  padding: 9px 13px;
+  border: 1px solid #f0d3df;
+  border-radius: 20px;
+  background: white;
+  color: #b84f76;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.remove-button:hover {
+  background: var(--pink-light);
+}
+
+.empty-state {
+  padding: 20px;
+  border-radius: 12px;
+  background: #f7faff;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+.medication-item {
+  align-items: flex-start;
+}
+
+.medication-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.medication-actions {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.dose-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--blue-dark);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.dose-check input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--blue);
+}
+
+.health-detail h4 {
+  margin: 22px 0 12px;
+  color: var(--blue-dark);
+  font-size: 14px;
+}
+
+.health-detail ul {
+  padding-left: 20px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 2;
+}
+
+.health-detail li {
+  padding-left: 4px;
+}
+
+@media (max-width: 700px) {
+  .emergency-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .saved-item,
+  .medication-item {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .item-actions,
+  .medication-actions {
+    width: 100%;
+  }
+
+  .contact-form {
+    grid-template-columns: 1fr;
+  }
+
+  .diary-actions {
+    flex-direction: column;
+  }
+
+  .diary-actions button {
+    width: 100%;
+  }
+
+  .emergency-card p {
+    min-height: auto;
+  }
+}
+
