@@ -1,4 +1,3 @@
-
 import { useState, useEffect, useRef } from 'react'
 import './App.css'
 
@@ -237,7 +236,6 @@ const healthTopics = [
     ]
   }
 ]
-
 const intimateTopics = [
   {
     title: 'Higiene íntima',
@@ -406,7 +404,6 @@ const STORAGE_KEYS = [
   'unisync-medications',
   'unisync-dose-records'
 ]
-
 // ==========================================
 // COMPONENTE PRINCIPAL
 // ==========================================
@@ -415,6 +412,13 @@ function App() {
   const today = new Date()
   today.setHours(0, 0, 0, 0)
   const todayKey = dateKey(today)
+
+  const [activeScreen, setActiveScreen] = useState('inicio')
+
+  function navigateTo(screen) {
+    setActiveScreen(screen)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
 
   const skipNextPersist = useRef(false)
 
@@ -445,10 +449,10 @@ function App() {
   const [mood, setMood] = useState('')
   const [notes, setNotes] = useState('')
 
-  const [activeTopic, setActiveTopic] = useState(0)
-  const [activeIntimateTopic, setActiveIntimateTopic] = useState(0)
-  const [activeConditionTopic, setActiveConditionTopic] = useState(0)
-  const [activeLingerieTopic, setActiveLingerieTopic] = useState(0)
+  const [activeTopic, setActiveTopic] = useState(-1)
+  const [activeIntimateTopic, setActiveIntimateTopic] = useState(-1)
+  const [activeConditionTopic, setActiveConditionTopic] = useState(-1)
+  const [activeLingerieTopic, setActiveLingerieTopic] = useState(-1)
 
   const [savedLogs, setSavedLogs] = useState(() => {
     const value = readStorage('unisync-logs', {})
@@ -520,8 +524,7 @@ function App() {
     medications,
     doseRecords
   ])
-
-  // CARREGAMENTO DO DIÁRIO
+    // CARREGAMENTO DO DIÁRIO
 
   useEffect(() => {
     const log = savedLogs[selectedDate]
@@ -549,17 +552,15 @@ function App() {
     periodLength <= 10 &&
     periodLength < cycleLength
 
-  /*
-    A próxima previsão parte diretamente da última menstruação
-    registrada pelo usuário.
-
-    Não usamos o mês atual para escolher a próxima ocorrência.
-    Assim, 09/09 + 28 dias = 07/10, independentemente de
-    estarmos em outubro, novembro ou dezembro.
-  */
+  // Avança ciclos completos desde a última data registrada.
+  // Se a previsão cair hoje, mantém hoje; se já passou, avança um ciclo.
+  const elapsedDays = validDate ? differenceInDays(start, today) : 0
+  const cyclesElapsed = validDate
+    ? Math.max(1, Math.ceil(elapsedDays / cycleLength))
+    : 0
 
   const nextPeriod = validDate
-    ? addDays(start, cycleLength)
+    ? addDays(start, cyclesElapsed * cycleLength)
     : null
 
   const ovulation = nextPeriod ? addDays(nextPeriod, -14) : null
@@ -636,8 +637,7 @@ function App() {
     setNotes('')
     alert('Registro excluído.')
   }
-
-  // CALENDÁRIO
+    // CALENDÁRIO
 
   function changeMonth(amount) {
     setCalendarMonth(current =>
@@ -848,63 +848,56 @@ function App() {
     return (
       <div className="health-grid">
         {topics.map((topic, index) => (
-          <button
-            type="button"
-            key={topic.title}
-            className={`health-card ${activeIndex === index ? 'active' : ''}`}
-            onClick={() => onSelect(index)}
-          >
-            <span className="health-number">
-              {String(index + 1).padStart(2, '0')}
-            </span>
-            {topic.category && <small>{topic.category}</small>}
-            <h3>{topic.title}</h3>
-            <span>Saiba mais ↗</span>
-          </button>
+          <article className={`topic-card-wrap ${activeIndex === index ? 'topic-card-open' : ''}`} key={topic.title}>
+            <button
+              type="button"
+              className={`health-card ${activeIndex === index ? 'active' : ''}`}
+              onClick={() => onSelect(activeIndex === index ? -1 : index)}
+              aria-expanded={activeIndex === index}
+            >
+              <span className="health-number">{String(index + 1).padStart(2, '0')}</span>
+              {topic.category && <small>{topic.category}</small>}
+              <h3>{topic.title}</h3>
+              <span>{activeIndex === index ? 'Fechar conteúdo ↑' : 'Saiba mais ↗'}</span>
+            </button>
+            {activeIndex === index && (
+              <div className="topic-inline-detail">
+                <p>{topic.text}</p>
+                <strong>O que você precisa saber</strong>
+                <ul>{topic.tips.map(tip => <li key={tip}>{tip}</li>)}</ul>
+              </div>
+            )}
+          </article>
         ))}
       </div>
     )
   }
-
-  function TopicDetail({ topic, label }) {
-    return (
-      <div className="health-detail">
-        <span className="tag">{label || topic.category}</span>
-        <h3>{topic.title}</h3>
-        <p>{topic.text}</p>
-        <h4>O que você precisa saber</h4>
-        <ul>
-          {topic.tips.map(tip => <li key={tip}>{tip}</li>)}
-        </ul>
-      </div>
-    )
-  }
-
-  // ==========================================
-  // INTERFACE
+    // ==========================================
+  // INTERFACE PRINCIPAL
   // ==========================================
 
   return (
     <div className="app">
 
-      {/* CABEÇALHO */}
-
+      {/* CABEÇALHO E NAVEGAÇÃO */}
       <header className="header">
-        <a href="#inicio" className="logo">
+        <button
+          type="button"
+          className="logo logo-button"
+          onClick={() => navigateTo('inicio')}
+          aria-label="Voltar ao início do UniSync Mulher"
+        >
           <span className="logo-symbol">✿</span>
           <span>UniSync <strong>Mulher</strong></span>
-        </a>
+        </button>
 
-        <nav>
-          <a href="#inicio">Início</a>
-          <a href="#ciclo">Meu ciclo</a>
-          <a href="#calendario">Calendário</a>
-          <a href="#diario">Diário</a>
-          <a href="#saude">Saúde</a>
-          <a href="#condicoes">SOP e endometriose</a>
-          <a href="#entre-rendas">Entre Rendas</a>
-          <a href="#seguranca">Segurança</a>
-          <a href="#medicamentos">Medicamentos</a>
+        <nav className="desktop-nav" aria-label="Navegação principal">
+          <button type="button" className={activeScreen === 'inicio' ? 'nav-active' : ''} onClick={() => navigateTo('inicio')}>Início</button>
+          <button type="button" className={activeScreen === 'ciclo' ? 'nav-active' : ''} onClick={() => navigateTo('ciclo')}>Meu ciclo</button>
+          <button type="button" className={activeScreen === 'calendario' ? 'nav-active' : ''} onClick={() => navigateTo('calendario')}>Calendário</button>
+          <button type="button" className={activeScreen === 'diario' ? 'nav-active' : ''} onClick={() => navigateTo('diario')}>Diário</button>
+          <button type="button" className={activeScreen === 'saude' ? 'nav-active' : ''} onClick={() => navigateTo('saude')}>Saúde</button>
+          <button type="button" className={activeScreen === 'seguranca' ? 'nav-active' : ''} onClick={() => navigateTo('seguranca')}>Segurança</button>
         </nav>
       </header>
 
@@ -912,806 +905,897 @@ function App() {
 
         {/* INÍCIO */}
 
-        <section className="welcome" id="inicio">
-          <div className="welcome-content">
-            <span className="tag">SEU ESPAÇO DE CUIDADO</span>
-            <h1>Seu espaço,<br /><span>sua essência.</span></h1>
-            <p>
-              Um espaço de conhecimento, acolhimento e autonomia
-              para acompanhar seu corpo e cuidar de você.
-            </p>
-            <a href="#ciclo" className="primary-button">Conheça seu ciclo</a>
-          </div>
+        {activeScreen === 'inicio' && (
+          <>
+            <section className="welcome" id="inicio">
+              <div className="welcome-content">
+                <span className="tag">SEU ESPAÇO DE CUIDADO</span>
+                <h1>Seu espaço,<br /><span>sua essência.</span></h1>
+                <p>
+                  Um espaço de conhecimento, acolhimento e autonomia
+                  para acompanhar seu corpo e cuidar de você.
+                </p>
+                <button type="button" className="primary-button" onClick={() => navigateTo('ciclo')}>
+                  Conheça seu ciclo
+                </button>
+              </div>
 
-          <div className="hero-illustration">
-            <div className="hero-flower">✿</div>
-            <div className="hero-circle">
-              <span>Floresça<br />no seu tempo.</span>
-            </div>
-            <span className="hero-decoration">✧</span>
-          </div>
-        </section>
+              <div className="hero-illustration">
+                <div className="hero-flower">✿</div>
+                <div className="hero-circle">
+                  <span>Floresça<br />no seu tempo.</span>
+                </div>
+                <span className="hero-decoration">✧</span>
+              </div>
+            </section>
+
+            <section className="home-dashboard" aria-labelledby="dashboard-title">
+              <div className="section-heading">
+                <span className="tag">SEU ESPAÇO, NO SEU TEMPO</span>
+                <h2 id="dashboard-title">Por onde vamos começar?</h2>
+                <p>Escolha uma área para acessar suas ferramentas e conteúdos.</p>
+              </div>
+
+              <div className="dashboard-grid">
+                <button type="button" className="dashboard-card" onClick={() => navigateTo('ciclo')}>
+                  <span className="dashboard-icon">♡</span>
+                  <span className="dashboard-card-copy"><strong>Meu ciclo</strong><small>Acompanhe seu ciclo menstrual</small></span>
+                  <span className="dashboard-arrow">↗</span>
+                </button>
+
+                <button type="button" className="dashboard-card" onClick={() => navigateTo('calendario')}>
+                  <span className="dashboard-icon">▦</span>
+                  <span className="dashboard-card-copy"><strong>Calendário</strong><small>Visualize as fases do mês</small></span>
+                  <span className="dashboard-arrow">↗</span>
+                </button>
+
+                <button type="button" className="dashboard-card" onClick={() => navigateTo('diario')}>
+                  <span className="dashboard-icon">✎</span>
+                  <span className="dashboard-card-copy"><strong>Meu diário</strong><small>Registre sintomas e emoções</small></span>
+                  <span className="dashboard-arrow">↗</span>
+                </button>
+
+                <button type="button" className="dashboard-card" onClick={() => navigateTo('saude')}>
+                  <span className="dashboard-icon">✿</span>
+                  <span className="dashboard-card-copy"><strong>Saúde e conhecimento</strong><small>Informação para cuidar de você</small></span>
+                  <span className="dashboard-arrow">↗</span>
+                </button>
+
+                <button type="button" className="dashboard-card" onClick={() => navigateTo('cuidados-intimos')}>
+                  <span className="dashboard-icon">❀</span>
+                  <span className="dashboard-card-copy"><strong>Cuidados íntimos</strong><small>Conheça seu corpo com informação</small></span>
+                  <span className="dashboard-arrow">↗</span>
+                </button>
+
+                <button type="button" className="dashboard-card" onClick={() => navigateTo('condicoes')}>
+                  <span className="dashboard-icon">＋</span>
+                  <span className="dashboard-card-copy"><strong>SOP e endometriose</strong><small>Entenda condições ginecológicas</small></span>
+                  <span className="dashboard-arrow">↗</span>
+                </button>
+
+                <button type="button" className="dashboard-card" onClick={() => navigateTo('entre-rendas')}>
+                  <span className="dashboard-icon">♡</span>
+                  <span className="dashboard-card-copy"><strong>Entre Rendas & Cuidados</strong><small>Conforto, intimidade e autocuidado</small></span>
+                  <span className="dashboard-arrow">↗</span>
+                </button>
+
+                <button type="button" className="dashboard-card" onClick={() => navigateTo('seguranca')}>
+                  <span className="dashboard-icon">⌑</span>
+                  <span className="dashboard-card-copy"><strong>Segurança e apoio</strong><small>Contatos e canais de acolhimento</small></span>
+                  <span className="dashboard-arrow">↗</span>
+                </button>
+
+                <button type="button" className="dashboard-card" onClick={() => navigateTo('acompanhamento-medico')}>
+                  <span className="dashboard-icon">＋</span>
+                  <span className="dashboard-card-copy"><strong>Consultas e exames</strong><small>Organize seu acompanhamento</small></span>
+                  <span className="dashboard-arrow">↗</span>
+                </button>
+
+                <button type="button" className="dashboard-card" onClick={() => navigateTo('medicamentos')}>
+                  <span className="dashboard-icon">✚</span>
+                  <span className="dashboard-card-copy"><strong>Medicamentos</strong><small>Organize seus registros e doses</small></span>
+                  <span className="dashboard-arrow">↗</span>
+                </button>
+
+                <button type="button" className="dashboard-card" onClick={() => navigateTo('autocuidado')}>
+                  <span className="dashboard-icon">✧</span>
+                  <span className="dashboard-card-copy"><strong>Autocuidado</strong><small>Pequenas atitudes para sua rotina</small></span>
+                  <span className="dashboard-arrow">↗</span>
+                </button>
+              </div>
+            </section>
+          </>
+        )}
 
         {/* CICLO MENSTRUAL */}
 
-        <section className="section" id="ciclo">
-          <div className="section-heading">
-            <span className="tag">AUTOCONHECIMENTO</span>
-            <h2>Meu ciclo menstrual</h2>
-            <p>Acompanhe seu ciclo e conheça melhor os sinais do seu corpo.</p>
-          </div>
-
-          <div className="tracker">
-            <div className="tracker-form">
-              <label>
-                Primeiro dia da última menstruação
-                <input
-                  type="date"
-                  value={lastPeriod}
-                  max={todayKey}
-                  onChange={event => setLastPeriod(event.target.value)}
-                />
-              </label>
-
-              <label>
-                Duração média do ciclo
-                <select
-                  value={cycleLength}
-                  onChange={event => setCycleLength(Number(event.target.value))}
-                >
-                  {Array.from({ length: 21 }, (_, i) => i + 21).map(number => (
-                    <option key={number} value={number}>{number} dias</option>
-                  ))}
-                </select>
-              </label>
-
-              <label>
-                Duração da menstruação
-                <select
-                  value={periodLength}
-                  onChange={event => setPeriodLength(Number(event.target.value))}
-                >
-                  {Array.from({ length: 9 }, (_, i) => i + 2).map(number => (
-                    <option key={number} value={number}>{number} dias</option>
-                  ))}
-                </select>
-              </label>
-            </div>
-
-            {!lastPeriod && (
-              <p className="notice">
-                Registre a data da sua última menstruação para começar.
-              </p>
-            )}
-
-            {lastPeriod && !validDate && (
-              <p className="notice">
-                Não foi possível utilizar essa data. Confira se ela é válida,
-                se não é anterior a dois anos e se a duração da menstruação
-                é menor que a duração do ciclo.
-              </p>
-            )}
-
-            {validDate && (
-              <>
-                <div className="cycle-results">
-                  <div className="cycle-card current">
-                    <span>FASE ATUAL</span>
-                    <h3>{currentPhase.name}</h3>
-                    <p>{currentPhase.description}</p>
-                    <small>Dia {currentPhase.day} do ciclo estimado</small>
-                  </div>
-
-                  <div className="cycle-card">
-                    <span>PRÓXIMA MENSTRUAÇÃO</span>
-                    <h3>{formatDate(nextPeriod)}</h3>
-                    <p>
-                      {daysUntilPeriod < 0
-                        ? 'Previsão seguinte à data registrada'
-                        : daysUntilPeriod === 0
-                          ? 'Previsão para hoje'
-                          : `Estimativa em ${daysUntilPeriod} dias`}
-                    </p>
-                  </div>
-
-                  <div className="cycle-card">
-                    <span>OVULAÇÃO ESTIMADA</span>
-                    <h3>{formatDate(ovulation)}</h3>
-                    <p>Estimativa baseada no ciclo informado.</p>
-                  </div>
-
-                  <div className="cycle-card">
-                    <span>PERÍODO FÉRTIL ESTIMADO</span>
-                    <h3>{formatDate(fertileStart)} a {formatDate(ovulation)}</h3>
-                    <p>Janela estimada de fertilidade.</p>
-                  </div>
-                </div>
-
-                <p className="notice">
-                  A previsão considera ciclos de duração regular.
-                  Se seu ciclo variar, a data real poderá ser diferente.
-                </p>
-              </>
-            )}
-
-            <p className="disclaimer">
-              As previsões são aproximadas e não substituem avaliação
-              profissional. O calendário não deve ser usado como método
-              contraceptivo.
-            </p>
-          </div>
-        </section>
-
-        {/* CALENDÁRIO */}
-
-        <section className="section" id="calendario">
-          <div className="section-heading">
-            <span className="tag">ACOMPANHAMENTO</span>
-            <h2>Calendário do ciclo</h2>
-            <p>Visualize as fases estimadas ao longo do mês.</p>
-          </div>
-
-          <div className="calendar-box">
-            <div className="calendar-header">
-              <button onClick={() => changeMonth(-1)} aria-label="Mês anterior">‹</button>
-              <h3>
-                {calendarMonth.toLocaleDateString('pt-BR', {
-                  month: 'long',
-                  year: 'numeric'
-                })}
-              </h3>
-              <button onClick={() => changeMonth(1)} aria-label="Próximo mês">›</button>
-            </div>
-
-            <button className="calendar-today" onClick={goToToday}>
-              Voltar para hoje
+        {activeScreen === 'ciclo' && (
+          <section className="section screen-section" id="ciclo">
+            <button type="button" className="screen-back-button" onClick={() => navigateTo('inicio')}>
+              ← Voltar ao início
             </button>
 
-            <div className="calendar-grid">
-              {['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'].map(day => (
-                <div className="weekday" key={day}>{day}</div>
-              ))}
-
-              {calendarDays.map((day, index) => {
-                if (!day) return <div key={`empty-${index}`} />
-
-                const date = new Date(
-                  calendarMonth.getFullYear(),
-                  calendarMonth.getMonth(),
-                  day
-                )
-
-                const key = dateKey(date)
-                const phase = getCalendarPhase(date)
-                const isToday = key === todayKey
-                const hasLog = Boolean(savedLogs[key])
-
-                return (
-                  <button
-                    key={key}
-                    className={`calendar-day ${phase} ${
-                      selectedDate === key ? 'selected' : ''
-                    } ${isToday ? 'today' : ''}`}
-                    onClick={() => setSelectedDate(key)}
-                    aria-label={`${day}, ${phase}`}
-                  >
-                    {day}
-                    {hasLog && <i className="log-indicator" />}
-                  </button>
-                )
-              })}
+            <div className="section-heading">
+              <span className="tag">AUTOCONHECIMENTO</span>
+              <h2>Meu ciclo menstrual</h2>
+              <p>Acompanhe seu ciclo e conheça melhor os sinais do seu corpo.</p>
             </div>
 
-            <div className="calendar-legend">
-              <span><i className="legend-dot menstrual" />Menstruação</span>
-              <span><i className="legend-dot fertile" />Período fértil</span>
-              <span><i className="legend-dot ovulation" />Ovulação</span>
-              <span><i className="legend-dot follicular" />Fase folicular</span>
-              <span><i className="legend-dot luteal" />Fase lútea</span>
-            </div>
+            <div className="tracker">
+              <div className="tracker-form">
+                <label>
+                  Primeiro dia da última menstruação
+                  <input
+                    type="date"
+                    value={lastPeriod}
+                    max={todayKey}
+                    onChange={event => setLastPeriod(event.target.value)}
+                  />
+                </label>
 
-            <div className="selected-day">
-              <h3>{formatDate(parseDate(selectedDate))}</h3>
-              <p>Fase estimada: <strong>{selectedPhase.name}</strong></p>
-              <p>{selectedPhase.description}</p>
-              {savedLogs[selectedDate] && (
-                <p className="notice">Você possui um registro neste dia. 💙</p>
+                <label>
+                  Duração média do ciclo
+                  <select value={cycleLength} onChange={event => setCycleLength(Number(event.target.value))}>
+                    {Array.from({ length: 21 }, (_, i) => i + 21).map(number => (
+                      <option key={number} value={number}>{number} dias</option>
+                    ))}
+                  </select>
+                </label>
+
+                <label>
+                  Duração da menstruação
+                  <select value={periodLength} onChange={event => setPeriodLength(Number(event.target.value))}>
+                    {Array.from({ length: 9 }, (_, i) => i + 2).map(number => (
+                      <option key={number} value={number}>{number} dias</option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+
+              {!lastPeriod && (
+                <p className="notice">Registre a data da sua última menstruação para começar.</p>
               )}
+
+              {lastPeriod && !validDate && (
+                <p className="notice">
+                  Não foi possível utilizar essa data. Confira se ela é válida,
+                  se não é anterior a dois anos e se a duração da menstruação
+                  é menor que a duração do ciclo.
+                </p>
+              )}
+
+              {validDate && (
+                <>
+                  <div className="cycle-results">
+                    <div className="cycle-card current">
+                      <span>FASE ATUAL</span>
+                      <h3>{currentPhase.name}</h3>
+                      <p>{currentPhase.description}</p>
+                      <small>Dia {currentPhase.day} do ciclo estimado</small>
+                    </div>
+
+                    <div className="cycle-card">
+                      <span>PRÓXIMA MENSTRUAÇÃO</span>
+                      <h3>{formatDate(nextPeriod)}</h3>
+                      <p>
+                        {daysUntilPeriod < 0
+                          ? 'Previsão seguinte à data registrada'
+                          : daysUntilPeriod === 0
+                            ? 'Previsão para hoje'
+                            : `Estimativa em ${daysUntilPeriod} dias`}
+                      </p>
+                    </div>
+
+                    <div className="cycle-card">
+                      <span>OVULAÇÃO ESTIMADA</span>
+                      <h3>{formatDate(ovulation)}</h3>
+                      <p>Estimativa baseada no ciclo informado.</p>
+                    </div>
+
+                    <div className="cycle-card">
+                      <span>PERÍODO FÉRTIL ESTIMADO</span>
+                      <h3>{formatDate(fertileStart)} a {formatDate(ovulation)}</h3>
+                      <p>Janela estimada de fertilidade.</p>
+                    </div>
+                  </div>
+
+                  <p className="notice">
+                    A previsão considera ciclos de duração regular.
+                    Se seu ciclo variar, a data real poderá ser diferente.
+                  </p>
+                </>
+              )}
+
+              <p className="disclaimer">
+                As previsões são aproximadas e não substituem avaliação
+                profissional. O calendário não deve ser usado como método
+                contraceptivo.
+              </p>
             </div>
-          </div>
-        </section>
+          </section>
+        )}
+                {/* CALENDÁRIO */}
+
+        {activeScreen === 'calendario' && (
+          <section className="section screen-section" id="calendario">
+            <button type="button" className="screen-back-button" onClick={() => navigateTo('inicio')}>
+              ← Voltar ao início
+            </button>
+
+            <div className="section-heading">
+              <span className="tag">ACOMPANHAMENTO</span>
+              <h2>Calendário do ciclo</h2>
+              <p>Visualize as fases estimadas ao longo do mês.</p>
+            </div>
+
+            <div className="calendar-box">
+              <div className="calendar-header">
+                <button type="button" onClick={() => changeMonth(-1)} aria-label="Mês anterior">‹</button>
+                <h3>
+                  {calendarMonth.toLocaleDateString('pt-BR', {
+                    month: 'long',
+                    year: 'numeric'
+                  })}
+                </h3>
+                <button type="button" onClick={() => changeMonth(1)} aria-label="Próximo mês">›</button>
+              </div>
+
+              <button type="button" className="calendar-today" onClick={goToToday}>
+                Voltar para hoje
+              </button>
+
+              <div className="calendar-grid">
+                {['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'].map(day => (
+                  <div className="weekday" key={day}>{day}</div>
+                ))}
+
+                {calendarDays.map((day, index) => {
+                  if (!day) return <div key={`empty-${index}`} />
+
+                  const date = new Date(
+                    calendarMonth.getFullYear(),
+                    calendarMonth.getMonth(),
+                    day
+                  )
+
+                  const key = dateKey(date)
+                  const phase = getCalendarPhase(date)
+                  const isToday = key === todayKey
+                  const hasLog = Boolean(savedLogs[key])
+
+                  return (
+                    <button
+                      type="button"
+                      key={key}
+                      className={`calendar-day ${phase} ${
+                        selectedDate === key ? 'selected' : ''
+                      } ${isToday ? 'today' : ''}`}
+                      onClick={() => setSelectedDate(key)}
+                      aria-label={`${day}, ${phase}`}
+                    >
+                      {day}
+                      {hasLog && <i className="log-indicator" />}
+                    </button>
+                  )
+                })}
+              </div>
+
+              <div className="calendar-legend">
+                <span><i className="legend-dot menstrual" />Menstruação</span>
+                <span><i className="legend-dot fertile" />Período fértil</span>
+                <span><i className="legend-dot ovulation" />Ovulação</span>
+                <span><i className="legend-dot follicular" />Fase folicular</span>
+                <span><i className="legend-dot luteal" />Fase lútea</span>
+              </div>
+
+              <div className="selected-day">
+                <h3>{formatDate(parseDate(selectedDate))}</h3>
+                <p>Fase estimada: <strong>{selectedPhase.name}</strong></p>
+                <p>{selectedPhase.description}</p>
+                {savedLogs[selectedDate] && (
+                  <p className="notice">Você possui um registro neste dia. 💙</p>
+                )}
+              </div>
+            </div>
+          </section>
+        )}
 
         {/* DIÁRIO */}
 
-        <section className="section" id="diario">
-          <div className="section-heading">
-            <span className="tag">ESCUTA E ACOLHIMENTO</span>
-            <h2>Meu diário</h2>
-            <p>Registre como você está se sentindo.</p>
-          </div>
+        {activeScreen === 'diario' && (
+          <section className="section screen-section" id="diario">
+            <button type="button" className="screen-back-button" onClick={() => navigateTo('inicio')}>
+              ← Voltar ao início
+            </button>
 
-          <div className="diary-box">
-            <div className="diary-summary">
-              <span>REGISTROS SALVOS</span>
-              <strong>{savedLogCount}</strong>
+            <div className="section-heading">
+              <span className="tag">ESCUTA E ACOLHIMENTO</span>
+              <h2>Meu diário</h2>
+              <p>Registre como você está se sentindo.</p>
             </div>
 
-            <label>
-              Data do registro
-              <input
-                type="date"
-                value={selectedDate}
-                max={todayKey}
-                onChange={event => {
-                  if (event.target.value) setSelectedDate(event.target.value)
-                }}
-              />
-            </label>
+            <div className="diary-box">
+              <label>
+                Escolha o dia
+                <input
+                  type="date"
+                  value={selectedDate}
+                  max={todayKey}
+                  onChange={event => setSelectedDate(event.target.value)}
+                />
+              </label>
 
-            <h3>Como está seu humor?</h3>
-            <div className="mood-options">
-              {moodOptions.map(option => (
-                <button
-                  key={option}
-                  type="button"
-                  className={mood === option ? 'active' : ''}
-                  onClick={() => setMood(mood === option ? '' : option)}
-                >
-                  {option}
+              <div className="diary-field">
+                <h3>Como você está se sentindo?</h3>
+                <div className="mood-grid">
+                  {moodOptions.map(option => (
+                    <button
+                      type="button"
+                      key={option.value}
+                      className={`mood-option ${mood === option.value ? 'selected' : ''}`}
+                      onClick={() => setMood(mood === option.value ? '' : option.value)}
+                    >
+                      <span>{option.icon}</span>
+                      {option.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="diary-field">
+                <h3>Quais sintomas você sentiu?</h3>
+                <div className="symptom-grid">
+                  {symptomOptions.map(symptom => (
+                    <button
+                      type="button"
+                      key={symptom}
+                      className={`symptom-option ${symptoms.includes(symptom) ? 'selected' : ''}`}
+                      onClick={() => toggleSymptom(symptom)}
+                    >
+                      {symptom}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <label className="notes-label">
+                Anotações pessoais
+                <textarea
+                  value={notes}
+                  onChange={event => setNotes(event.target.value)}
+                  placeholder="Escreva livremente sobre seu dia..."
+                  rows={5}
+                />
+              </label>
+
+              <div className="diary-actions">
+                <button type="button" className="primary-button" onClick={saveLog}>
+                  Salvar registro
                 </button>
-              ))}
-            </div>
-
-            <h3>O que você está sentindo?</h3>
-            <div className="symptom-options">
-              {symptomOptions.map(symptom => (
-                <button
-                  key={symptom}
-                  type="button"
-                  className={symptoms.includes(symptom) ? 'active' : ''}
-                  onClick={() => toggleSymptom(symptom)}
-                >
-                  {symptom}
+                <button type="button" className="secondary-button" onClick={deleteLog}>
+                  Excluir registro
                 </button>
-              ))}
+              </div>
+
+              <p className="diary-counter">
+                Você possui {savedLogCount} registro(s) salvo(s).
+              </p>
+            </div>
+          </section>
+        )}
+                {/* SAÚDE E CONHECIMENTO */}
+
+        {activeScreen === 'saude' && (
+          <section className="section screen-section" id="saude">
+            <button type="button" className="screen-back-button" onClick={() => navigateTo('inicio')}>
+              ← Voltar ao início
+            </button>
+
+            <div className="section-heading">
+              <span className="tag">INFORMAÇÃO E AUTONOMIA</span>
+              <h2>Saúde e conhecimento</h2>
+              <p>Informação de qualidade para compreender seu corpo e suas necessidades.</p>
             </div>
 
-            <label>
-              Observações
-              <textarea
-                rows="4"
-                value={notes}
-                onChange={event => setNotes(event.target.value)}
-                placeholder="Escreva aqui como foi seu dia..."
-              />
-            </label>
+            <TopicCards
+              topics={healthTopics}
+              activeIndex={activeTopic}
+              onSelect={setActiveTopic}
+            />
 
-            <div className="diary-actions">
-              <button className="primary-button" onClick={saveLog}>Salvar registro</button>
-              <button className="secondary-button" onClick={deleteLog}>Excluir registro</button>
-            </div>
-          </div>
-        </section>
-
-        {/* SAÚDE E CONHECIMENTO */}
-
-        <section className="section" id="saude">
-          <div className="section-heading">
-            <span className="tag">CONHECIMENTO E AUTONOMIA</span>
-            <h2>Conheça seu corpo.</h2>
-            <p>Informação também é uma forma de cuidado.</p>
-          </div>
-
-          <TopicCards
-            topics={healthTopics}
-            activeIndex={activeTopic}
-            onSelect={setActiveTopic}
-          />
-
-          <TopicDetail
-            topic={healthTopics[activeTopic]}
-            label={healthTopics[activeTopic].category}
-          />
-        </section>
+            <p className="disclaimer">
+              Conteúdos educativos. Em caso de dúvidas ou sintomas persistentes,
+              procure orientação de um profissional de saúde.
+            </p>
+          </section>
+        )}
 
         {/* CUIDADOS ÍNTIMOS */}
 
-        <section className="section" id="cuidados-intimos">
-          <div className="section-heading">
-            <span className="tag">SAÚDE ÍNTIMA</span>
-            <h2>Conhecimento é cuidado.</h2>
-            <p>
-              Informação confiável para compreender seu corpo,
-              reconhecer mudanças e buscar orientação.
+        {activeScreen === 'cuidados-intimos' && (
+          <section className="section screen-section" id="cuidados-intimos">
+            <button type="button" className="screen-back-button" onClick={() => navigateTo('inicio')}>
+              ← Voltar ao início
+            </button>
+
+            <div className="section-heading">
+              <span className="tag">CONHECIMENTO DO CORPO</span>
+              <h2>Cuidados íntimos</h2>
+              <p>Conhecer o próprio corpo também é uma forma de autocuidado.</p>
+            </div>
+
+            <TopicCards
+              topics={intimateTopics}
+              activeIndex={activeIntimateTopic}
+              onSelect={setActiveIntimateTopic}
+            />
+
+            <p className="disclaimer">
+              Cada corpo possui características próprias. Evite automedicação
+              e procure atendimento quando perceber alterações persistentes.
             </p>
-          </div>
+          </section>
+        )}
 
-          <TopicCards
-            topics={intimateTopics}
-            activeIndex={activeIntimateTopic}
-            onSelect={setActiveIntimateTopic}
-          />
+        {/* CONDIÇÕES GINECOLÓGICAS */}
 
-          <TopicDetail
-            topic={intimateTopics[activeIntimateTopic]}
-            label="INFORMAÇÃO E PREVENÇÃO"
-          />
+        {activeScreen === 'condicoes' && (
+          <section className="section screen-section" id="condicoes">
+            <button type="button" className="screen-back-button" onClick={() => navigateTo('inicio')}>
+              ← Voltar ao início
+            </button>
 
-          <p className="disclaimer">
-            Este conteúdo é educativo e não substitui avaliação profissional.
-            Em caso de sintomas, procure um serviço de saúde.
-          </p>
-        </section>
+            <div className="section-heading">
+              <span className="tag">SAÚDE GINECOLÓGICA</span>
+              <h2>Conheça algumas condições</h2>
+              <p>Informação para reconhecer sinais, compreender diagnósticos e buscar cuidado.</p>
+            </div>
 
-        {/* SOP E ENDOMETRIOSE */}
+            <TopicCards
+              topics={conditionTopics}
+              activeIndex={activeConditionTopic}
+              onSelect={setActiveConditionTopic}
+            />
 
-        <section className="section" id="condicoes">
-          <div className="section-heading">
-            <span className="tag">SAÚDE GINECOLÓGICA</span>
-            <h2>Seu corpo merece ser ouvido.</h2>
-            <p>
-              Conheça duas condições que podem afetar a saúde menstrual,
-              hormonal e a qualidade de vida.
+            <p className="disclaimer">
+              Apenas um profissional de saúde pode avaliar sintomas e realizar
+              um diagnóstico individualizado.
             </p>
-          </div>
+          </section>
+        )}
 
-          <TopicCards
-            topics={conditionTopics}
-            activeIndex={activeConditionTopic}
-            onSelect={setActiveConditionTopic}
-          />
+        {/* ENTRE RENDAS E CUIDADOS */}
 
-          <TopicDetail
-            topic={conditionTopics[activeConditionTopic]}
-            label={conditionTopics[activeConditionTopic].category}
-          />
+        {activeScreen === 'entre-rendas' && (
+          <section className="section screen-section" id="entre-rendas">
+            <button type="button" className="screen-back-button" onClick={() => navigateTo('inicio')}>
+              ← Voltar ao início
+            </button>
 
-          <p className="disclaimer">
-            Informações educativas: sintomas semelhantes podem ter causas
-            diferentes. Somente um profissional de saúde pode investigar,
-            diagnosticar e orientar o tratamento adequado.
-          </p>
-        </section>
+            <div className="section-heading">
+              <span className="tag">CONFORTO E AUTOCUIDADO</span>
+              <h2>Entre Rendas & Cuidados</h2>
+              <p>Um espaço para conversar sobre conforto, intimidade e escolhas pessoais.</p>
+            </div>
 
-        {/* ENTRE RENDAS & CUIDADOS */}
-
-        <section className="section" id="entre-rendas">
-          <div className="section-heading">
-            <span className="tag">INTIMIDADE, CONFORTO E AUTOCUIDADO</span>
-            <h2>Entre Rendas & Cuidados.</h2>
-            <p>
-              Ser feminina, se sentir bonita e cuidar da saúde podem caminhar
-              juntos. O segredo é conhecer seu corpo e escolher o que faz bem
-              para você.
-            </p>
-          </div>
-
-          <div className="lingerie-intro">
-            <span className="lingerie-flower">✿</span>
-            <div>
-              <h3>Bonita, confortável e bem cuidada.</h3>
+            <div className="lingerie-intro">
+              <span className="lingerie-symbol">✿</span>
+              <h3>Conforto também é cuidado.</h3>
               <p>
-                Sua lingerie faz parte da sua rotina. Mais importante do que
-                seguir regras é escolher peças limpas, confortáveis e adequadas
-                ao seu corpo.
+                Conheça tecidos, modelagens e hábitos que podem contribuir
+                para o bem-estar íntimo no dia a dia.
               </p>
             </div>
-          </div>
 
-          <TopicCards
-            topics={lingerieTopics}
-            activeIndex={activeLingerieTopic}
-            onSelect={setActiveLingerieTopic}
-          />
+            <TopicCards
+              topics={lingerieTopics}
+              activeIndex={activeLingerieTopic}
+              onSelect={setActiveLingerieTopic}
+            />
+          </section>
+        )}
 
-          <TopicDetail
-            topic={lingerieTopics[activeLingerieTopic]}
-            label={lingerieTopics[activeLingerieTopic].category}
-          />
+        {/* SEGURANÇA E APOIO */}
 
-          <p className="disclaimer">
-            Não existe um único tecido ou modelo ideal para todas as pessoas.
-            Se houver coceira, ardor, feridas ou irritação persistente,
-            procure orientação profissional.
-          </p>
-        </section>
+        {activeScreen === 'seguranca' && (
+          <section className="section screen-section" id="seguranca">
+            <button type="button" className="screen-back-button" onClick={() => navigateTo('inicio')}>
+              ← Voltar ao início
+            </button>
 
-        {/* SEGURANÇA */}
+            <div className="section-heading">
+              <span className="tag">PROTEÇÃO E ACOLHIMENTO</span>
+              <h2>Segurança e apoio</h2>
+              <p>Informações e contatos importantes para situações em que você precisa de ajuda.</p>
+            </div>
 
-        <section className="section" id="seguranca">
-          <div className="section-heading">
-            <span className="tag">PROTEÇÃO E ACOLHIMENTO</span>
-            <h2>Sua segurança importa.</h2>
-            <p>
-              Conheça canais de apoio, organize seus contatos de confiança
-              e saiba onde procurar ajuda.
-            </p>
-          </div>
-
-          <div className="safety-notice">
-            <h3>Você não está sozinha.</h3>
-            <p>
-              Se estiver em perigo imediato, procure um local seguro e
-              acione os serviços de emergência. Se possível, peça apoio
-              a alguém de confiança.
-            </p>
-          </div>
-
-          <div className="emergency-grid">
-            {emergencyContacts.map(contact => (
-              <article className="emergency-card" key={contact.number}>
-                <span className="emergency-number">{contact.number}</span>
-                <h3>{contact.name}</h3>
-                <p>{contact.description}</p>
-                <a className="secondary-button" href={`tel:${contact.number}`}>
-                  Ligar {contact.number}
+            <div className="emergency-grid">
+              {emergencyContacts.map(contact => (
+                <a
+                  className="emergency-card"
+                  href={`tel:${contact.number}`}
+                  key={contact.number}
+                >
+                  <span className="emergency-number">{contact.number}</span>
+                  <strong>{contact.name}</strong>
+                  <p>{contact.description}</p>
+                  <span className="emergency-action">Ligar agora ↗</span>
                 </a>
-              </article>
-            ))}
-          </div>
-
-          <div className="diary-box safety-contacts">
-            <h3>Minha rede de confiança</h3>
-            <p>
-              Cadastre pessoas que você gostaria de encontrar facilmente
-              quando precisar de apoio. Os dados ficam salvos neste navegador.
-            </p>
-
-            <form className="tracker-form contact-form" onSubmit={addTrustedContact}>
-              <label>
-                Nome
-                <input
-                  value={contactName}
-                  onChange={event => setContactName(event.target.value)}
-                  placeholder="Nome da pessoa"
-                />
-              </label>
-
-              <label>
-                Telefone
-                <input
-                  type="tel"
-                  value={contactPhone}
-                  onChange={event => setContactPhone(event.target.value)}
-                  placeholder="(00) 00000-0000"
-                />
-              </label>
-
-              <button className="primary-button" type="submit">Adicionar contato</button>
-            </form>
-
-            <div className="saved-items">
-              {trustedContacts.length === 0 && (
-                <p className="empty-state">Você ainda não cadastrou contatos.</p>
-              )}
-
-              {trustedContacts.map(contact => (
-                <article className="saved-item" key={contact.id}>
-                  <div>
-                    <strong>{contact.name}</strong>
-                    <p>{contact.phone}</p>
-                  </div>
-
-                  <div className="item-actions">
-                    <a className="text-link" href={`tel:${contact.phone}`}>Ligar</a>
-                    <button
-                      className="remove-button"
-                      onClick={() => removeTrustedContact(contact.id)}
-                    >
-                      Remover
-                    </button>
-                  </div>
-                </article>
               ))}
             </div>
-          </div>
 
-          <div className="health-detail">
-            <h3>Reconheça sinais de violência</h3>
-            <p>
-              Violência pode ser física, psicológica, sexual, moral ou
-              patrimonial. Ameaças, humilhações, perseguição, controle
-              financeiro e coerção também são formas de violência.
-            </p>
-            <p>
-              Você pode buscar orientação mesmo que ainda não saiba como
-              nomear o que está acontecendo. O Ligue 180 oferece acolhimento
-              e informações sobre os serviços disponíveis.
-            </p>
-          </div>
+            <div className="support-note">
+              <h3>Você não está sozinha.</h3>
+              <p>
+                Em uma situação de perigo imediato, procure um local seguro
+                e acione os serviços de emergência.
+              </p>
+            </div>
 
-          <div className="diary-box">
-            <h3>Privacidade dos seus dados</h3>
-            <p>
-              Este protótipo salva suas informações no armazenamento local
-              do navegador utilizado. Os registros não são sincronizados
-              com outros dispositivos pela aplicação.
-            </p>
-            <p>
-              Evite cadastrar informações pessoais sensíveis em computadores
-              compartilhados. Você pode apagar os registros armazenados
-              neste navegador quando desejar.
-            </p>
-            <button
-              type="button"
-              className="secondary-button"
-              onClick={clearAllData}
-            >
-              Apagar todos os meus dados
-            </button>
-          </div>
-        </section>
+            <div className="trusted-contacts">
+              <h3>Meus contatos de confiança</h3>
+              <p>Cadastre pessoas que você gostaria de ter por perto quando precisar.</p>
 
-        {/* ACOMPANHAMENTO MÉDICO */}
-
-        <section className="section" id="acompanhamento-medico">
-          <div className="section-heading">
-            <span className="tag">ACOMPANHAMENTO DE SAÚDE</span>
-            <h2>Minha saúde em dia.</h2>
-            <p>
-              Organize consultas, exames e informações importantes
-              para conversar com seus profissionais de saúde.
-            </p>
-          </div>
-
-          <div className="diary-box">
-            <h3>Adicionar consulta ou exame</h3>
-
-            <form className="medical-form" onSubmit={addAppointment}>
-              <label>
-                Nome do compromisso
-                <input
-                  value={appointmentTitle}
-                  onChange={event => setAppointmentTitle(event.target.value)}
-                  placeholder="Ex.: Consulta ginecológica"
-                  required
-                />
-              </label>
-
-              <div className="tracker-form">
+              <form className="data-form" onSubmit={addTrustedContact}>
                 <label>
-                  Data
+                  Nome
                   <input
-                    type="date"
-                    value={appointmentDate}
-                    onChange={event => setAppointmentDate(event.target.value)}
+                    value={contactName}
+                    onChange={event => setContactName(event.target.value)}
+                    placeholder="Nome do contato"
+                  />
+                </label>
+
+                <label>
+                  Telefone
+                  <input
+                    type="tel"
+                    value={contactPhone}
+                    onChange={event => setContactPhone(event.target.value)}
+                    placeholder="(00) 00000-0000"
+                  />
+                </label>
+
+                <button type="submit" className="primary-button">
+                  Adicionar contato
+                </button>
+              </form>
+
+              <div className="saved-items">
+                {trustedContacts.length === 0 ? (
+                  <p className="empty-state">Nenhum contato cadastrado ainda.</p>
+                ) : (
+                  trustedContacts.map(contact => (
+                    <div className="saved-item" key={contact.id}>
+                      <div>
+                        <strong>{contact.name}</strong>
+                        <p>{contact.phone}</p>
+                      </div>
+                      <div className="saved-item-actions">
+                        <a href={`tel:${contact.phone}`} className="text-action">Ligar</a>
+                        <button type="button" className="text-action danger" onClick={() => removeTrustedContact(contact.id)}>
+                          Remover
+                        </button>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+          </section>
+        )}
+                {/* MINHA SAÚDE — CONSULTAS E EXAMES */}
+        {activeScreen === 'acompanhamento-medico' && (
+          <section className="content-section">
+            <div className="section-heading">
+              <span className="eyebrow">MINHA SAÚDE</span>
+              <h2>Consultas e exames</h2>
+              <p>Organize seus compromissos de saúde em um só lugar.</p>
+            </div>
+
+            <div className="content-card">
+              <h3>Adicionar compromisso</h3>
+
+              <form onSubmit={addAppointment} className="app-form">
+                <label>
+                  Nome da consulta ou exame
+                  <input
+                    type="text"
+                    value={appointmentTitle}
+                    onChange={(event) => setAppointmentTitle(event.target.value)}
+                    placeholder="Ex.: Consulta ginecológica"
                     required
                   />
                 </label>
 
                 <label>
-                  Tipo
+                  Data
+                  <input
+                    type="date"
+                    value={appointmentDate}
+                    onChange={(event) => setAppointmentDate(event.target.value)}
+                    required
+                  />
+                </label>
+
+                <label>
+                  Tipo de compromisso
                   <select
                     value={appointmentType}
-                    onChange={event => setAppointmentType(event.target.value)}
+                    onChange={(event) => setAppointmentType(event.target.value)}
                   >
-                    <option>Consulta</option>
-                    <option>Exame</option>
-                    <option>Retorno</option>
-                    <option>Vacinação</option>
-                    <option>Outro</option>
+                    <option value="Consulta">Consulta</option>
+                    <option value="Exame">Exame</option>
+                    <option value="Vacinação">Vacinação</option>
+                    <option value="Retorno">Retorno</option>
+                    <option value="Outro">Outro</option>
                   </select>
                 </label>
-              </div>
 
-              <label>
-                Observações
-                <textarea
-                  rows="3"
-                  value={appointmentNotes}
-                  onChange={event => setAppointmentNotes(event.target.value)}
-                  placeholder="Local, profissional, preparo ou perguntas que deseja fazer..."
-                />
-              </label>
-
-              <button className="primary-button" type="submit">Salvar compromisso</button>
-            </form>
-
-            <div className="saved-items">
-              <h3>Minha agenda de saúde</h3>
-
-              {sortedAppointments.length === 0 && (
-                <p className="empty-state">Nenhuma consulta ou exame cadastrado.</p>
-              )}
-
-              {sortedAppointments.map(item => (
-                <article className="saved-item" key={item.id}>
-                  <div>
-                    <span className="item-category">{item.type}</span>
-                    <strong>{item.title}</strong>
-                    <p>{formatDate(parseDate(item.date))}</p>
-                    {item.notes && <p>{item.notes}</p>}
-                  </div>
-
-                  <button
-                    className="remove-button"
-                    onClick={() => removeAppointment(item.id)}
-                  >
-                    Excluir
-                  </button>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* MEDICAMENTOS */}
-
-        <section className="section" id="medicamentos">
-          <div className="section-heading">
-            <span className="tag">ORGANIZAÇÃO E AUTOCUIDADO</span>
-            <h2>Meus medicamentos.</h2>
-            <p>
-              Tenha em um só lugar as informações das medicações
-              prescritas e acompanhe seus registros diários.
-            </p>
-          </div>
-
-          <div className="diary-box">
-            <div className="medication-warning">
-              <strong>Importante</strong>
-              <p>
-                Cadastre somente medicamentos orientados por um profissional
-                de saúde. Este espaço ajuda a organizar informações e não
-                recomenda iniciar, interromper ou alterar doses.
-              </p>
-            </div>
-
-            <h3>Cadastrar medicamento</h3>
-
-            <form className="medical-form" onSubmit={addMedication}>
-              <label>
-                Nome do medicamento
-                <input
-                  value={medicationName}
-                  onChange={event => setMedicationName(event.target.value)}
-                  placeholder="Nome conforme a prescrição"
-                  required
-                />
-              </label>
-
-              <div className="tracker-form">
                 <label>
-                  Dose prescrita
-                  <input
-                    value={medicationDose}
-                    onChange={event => setMedicationDose(event.target.value)}
-                    placeholder="Ex.: conforme receita"
+                  Observações
+                  <textarea
+                    value={appointmentNotes}
+                    onChange={(event) => setAppointmentNotes(event.target.value)}
+                    placeholder="Anotações importantes..."
+                    rows="3"
                   />
                 </label>
 
-                <label>
-                  Horários orientados
-                  <input
-                    value={medicationSchedule}
-                    onChange={event => setMedicationSchedule(event.target.value)}
-                    placeholder="Ex.: manhã e noite"
-                  />
-                </label>
-              </div>
+                <button type="submit" className="primary-button">
+                  Salvar compromisso
+                </button>
+              </form>
+            </div>
 
-              <label>
-                Orientações e observações
-                <textarea
-                  rows="3"
-                  value={medicationInstructions}
-                  onChange={event => setMedicationInstructions(event.target.value)}
-                  placeholder="Anotações da prescrição ou orientações recebidas..."
-                />
-              </label>
+            <div className="content-card">
+              <h3>Meus compromissos</h3>
 
-              <button className="primary-button" type="submit">Adicionar medicamento</button>
-            </form>
-
-            <div className="saved-items">
-              <h3>Minha lista de medicamentos</h3>
-
-              {medications.length === 0 && (
-                <p className="empty-state">Você ainda não cadastrou medicamentos.</p>
-              )}
-
-              {medications.map(medication => {
-                const key = `${todayKey}-${medication.id}`
-                const taken = Boolean(doseRecords[key])
-
-                return (
-                  <article className="medication-item" key={medication.id}>
-                    <div className="medication-info">
-                      <span className="item-category">MEDICAÇÃO</span>
-                      <strong>{medication.name}</strong>
-                      {medication.dose && <p>Dose: {medication.dose}</p>}
-                      {medication.schedule && <p>Horários: {medication.schedule}</p>}
-                      {medication.instructions && <p>{medication.instructions}</p>}
-                    </div>
-
-                    <div className="medication-actions">
-                      <label className="dose-check">
-                        <input
-                          type="checkbox"
-                          checked={taken}
-                          onChange={() => toggleDose(medication.id)}
-                        />
-                        <span>{taken ? 'Registrado hoje' : 'Registrar dose de hoje'}</span>
-                      </label>
+              {sortedAppointments.length === 0 ? (
+                <p className="empty-state">
+                  Você ainda não cadastrou consultas ou exames.
+                </p>
+              ) : (
+                <div className="saved-list">
+                  {sortedAppointments.map((appointment) => (
+                    <div className="saved-item" key={appointment.id}>
+                      <div className="saved-item-content">
+                        <span className="eyebrow">{appointment.type}</span>
+                        <h4>{appointment.title}</h4>
+                        <p>
+                          {new Date(`${appointment.date}T12:00:00`).toLocaleDateString('pt-BR')}
+                        </p>
+                        {appointment.notes && <p>{appointment.notes}</p>}
+                      </div>
 
                       <button
-                        className="remove-button"
-                        onClick={() => removeMedication(medication.id)}
+                        type="button"
+                        className="text-action danger"
+                        onClick={() => removeAppointment(appointment.id)}
                       >
                         Remover
                       </button>
                     </div>
-                  </article>
-                )
-              })}
+                  ))}
+                </div>
+              )}
+            </div>
+          </section>
+        )}
+
+        {/* MEDICAMENTOS */}
+        {activeScreen === 'medicamentos' && (
+          <section className="content-section">
+            <div className="section-heading">
+              <span className="eyebrow">CUIDADO CONTÍNUO</span>
+              <h2>Meus medicamentos</h2>
+              <p>Registre seus medicamentos e acompanhe suas doses.</p>
             </div>
 
-            <p className="disclaimer">
-              O registro de dose é apenas um controle pessoal. Ele não confirma
-              a ingestão do medicamento nem substitui alarmes ou orientações
-              profissionais. Em caso de dúvida sobre uma dose, consulte seu
-              médico ou farmacêutico.
-            </p>
-          </div>
-        </section>
+            <div className="content-card">
+              <h3>Cadastrar medicamento</h3>
+
+              <form onSubmit={addMedication} className="app-form">
+                <label>
+                  Nome do medicamento
+                  <input
+                    type="text"
+                    value={medicationName}
+                    onChange={(event) => setMedicationName(event.target.value)}
+                    placeholder="Nome do medicamento"
+                    required
+                  />
+                </label>
+
+                <label>
+                  Dosagem
+                  <input
+                    type="text"
+                    value={medicationDose}
+                    onChange={(event) => setMedicationDose(event.target.value)}
+                    placeholder="Ex.: 10 mg"
+                    required
+                  />
+                </label>
+
+                <label>
+                  Horário ou frequência
+                  <input
+                    type="text"
+                    value={medicationSchedule}
+                    onChange={(event) => setMedicationSchedule(event.target.value)}
+                    placeholder="Ex.: manhã e noite"
+                    required
+                  />
+                </label>
+
+                <label>
+                  Orientações
+                  <textarea
+                    value={medicationInstructions}
+                    onChange={(event) => setMedicationInstructions(event.target.value)}
+                    placeholder="Anotações sobre o medicamento..."
+                    rows="3"
+                  />
+                </label>
+
+                <button type="submit" className="primary-button">
+                  Adicionar medicamento
+                </button>
+              </form>
+            </div>
+
+            <div className="content-card">
+              <h3>Minha lista de medicamentos</h3>
+
+              {medications.length === 0 ? (
+                <p className="empty-state">
+                  Nenhum medicamento cadastrado até o momento.
+                </p>
+              ) : (
+                <div className="saved-list">
+                  {medications.map((medication) => {
+                    const doseKey = `${todayKey}-${medication.id}`;
+                    const doseTaken = Boolean(doseRecords[doseKey]);
+
+                    return (
+                      <div className="saved-item" key={medication.id}>
+                        <div className="saved-item-content">
+                          <h4>{medication.name}</h4>
+                          <p><strong>Dosagem:</strong> {medication.dose}</p>
+                          <p><strong>Horário:</strong> {medication.schedule}</p>
+
+                          {medication.instructions && (
+                            <p>{medication.instructions}</p>
+                          )}
+
+                          <button
+                            type="button"
+                            className={doseTaken ? "secondary-button" : "primary-button"}
+                            onClick={() => toggleDose(medication.id)}
+                          >
+                            {doseTaken ? "Dose registrada hoje" : "Registrar dose de hoje"}
+                          </button>
+                        </div>
+
+                        <button
+                          type="button"
+                          className="text-action danger"
+                          onClick={() => removeMedication(medication.id)}
+                        >
+                          Remover
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+
+              <p className="helper-text">
+                Este registro é apenas um recurso de organização e não substitui
+                a orientação de um profissional de saúde.
+              </p>
+            </div>
+          </section>
+        )}
 
         {/* AUTOCUIDADO */}
+        {activeScreen === 'autocuidado' && (
+          <section className="content-section">
+            <div className="section-heading">
+              <span className="eyebrow">UM MOMENTO PARA VOCÊ</span>
+              <h2>Autocuidado também é saúde</h2>
+              <p>
+                Pequenos gestos cotidianos podem ajudar a construir uma relação
+                mais acolhedora com seu corpo.
+              </p>
+            </div>
 
-        <section className="section" id="autocuidado">
-          <div className="section-heading">
-            <span className="tag">UM MOMENTO PARA VOCÊ</span>
-            <h2>Cuidar de si também é prioridade.</h2>
-            <p>Pequenas atitudes podem fazer parte da sua rotina.</p>
-          </div>
+            <div className="topic-grid">
+              <article className="topic-card">
+                <span className="topic-icon">🌷</span>
+                <h3>Conheça seu corpo</h3>
+                <p>
+                  Observe mudanças no seu ciclo, perceba seus sinais e respeite
+                  os limites do seu corpo.
+                </p>
+              </article>
 
-          <div className="health-grid">
-            <article className="health-card">
-              <span className="health-number">01</span>
-              <h3>Descanse</h3>
-              <p>Respeite seu sono e seus momentos de pausa.</p>
-            </article>
+              <article className="topic-card">
+                <span className="topic-icon">💧</span>
+                <h3>Hidratação</h3>
+                <p>
+                  Mantenha uma rotina de hidratação ao longo do dia, respeitando
+                  suas necessidades.
+                </p>
+              </article>
 
-            <article className="health-card">
-              <span className="health-number">02</span>
-              <h3>Observe-se</h3>
-              <p>Perceba como seu corpo e suas emoções mudam.</p>
-            </article>
+              <article className="topic-card">
+                <span className="topic-icon">🌙</span>
+                <h3>Descanso</h3>
+                <p>
+                  Procure manter uma rotina de sono e permita-se descansar
+                  quando necessário.
+                </p>
+              </article>
 
-            <article className="health-card">
-              <span className="health-number">03</span>
-              <h3>Conecte-se</h3>
-              <p>Valorize vínculos que ofereçam acolhimento e respeito.</p>
-            </article>
+              <article className="topic-card">
+                <span className="topic-icon">🧘‍♀️</span>
+                <h3>Movimento</h3>
+                <p>
+                  Encontre formas de movimento adequadas ao seu corpo e às suas
+                  possibilidades.
+                </p>
+              </article>
 
-            <article className="health-card">
-              <span className="health-number">04</span>
-              <h3>Peça ajuda</h3>
-              <p>Buscar apoio também é uma atitude de força.</p>
-            </article>
-          </div>
-        </section>
+              <article className="topic-card">
+                <span className="topic-icon">🥗</span>
+                <h3>Alimentação</h3>
+                <p>
+                  Uma alimentação variada e equilibrada contribui para o
+                  cuidado integral com a saúde.
+                </p>
+              </article>
+
+              <article className="topic-card">
+                <span className="topic-icon">💗</span>
+                <h3>Saúde emocional</h3>
+                <p>
+                  Reconheça seus sentimentos e procure apoio quando precisar.
+                  Cuidar da mente também importa.
+                </p>
+              </article>
+            </div>
+
+            <div className="content-card">
+              <h3>Um lembrete importante</h3>
+              <p>
+                Você não precisa dar conta de tudo todos os dias. Autocuidado
+                não é cobrança: é atenção, respeito e acolhimento consigo mesma.
+              </p>
+            </div>
+          </section>
+        )}
 
       </main>
 
-      {/* RODAPÉ */}
+      <footer className="app-footer">
+        <div className="footer-brand">
+          <span className="brand-name">UniSync Mulher</span>
+          <p>Informação, autonomia e cuidado em cada fase da sua vida.</p>
+        </div>
 
-      <footer className="footer">
-        <span className="logo-symbol">✿</span>
-        <p>UniSync Mulher — Conhecimento, cuidado e autonomia.</p>
-        <small>Um espaço para florescer no seu próprio tempo.</small>
+        <p className="footer-note">
+          Conteúdo informativo. Em caso de dúvidas ou sintomas, procure
+          orientação de um profissional de saúde.
+        </p>
+
+        <p className="footer-copy">
+          © {new Date().getFullYear()} UniSync Mulher
+        </p>
       </footer>
-
     </div>
-  )
+  );
 }
 
-export default App
-
-
-
-
-
-
-
-
-
+export default App;
